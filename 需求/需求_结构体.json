@@ -1,0 +1,19 @@
+{
+  "name": "STRUCTDEMO",
+  "structs": [
+    {"name": "Recipe", "members": [
+      {"name": "Name", "type": "STRING<128>", "comment": "配方名"},
+      {"name": "Mode", "type": "BYTE", "comment": "模式"},
+      {"name": "Tag", "type": "STRING<128>", "comment": "标签"}
+    ]}
+  ],
+  "vars": [
+    {"name": "REC1", "type": "Recipe", "comment": "当前配方"},
+    {"name": "STR1", "type": "STRING<128>", "comment": "字符串变量"},
+    {"name": "B1V", "type": "BYTE", "comment": "字节变量"},
+    {"name": "RUN", "type": "BOOL"},
+    {"name": "CNT", "type": "INT"}
+  ],
+  "subs": [{"name": "SBR_计数", "type": "LD", "networks": [{"title": "计数", "rungs": ["RUN => INC CNT"]}]}],
+  "main": {"networks": [{"title": "调用", "rungs": ["M8000 => CALL SBR_计数"]}]}
+}

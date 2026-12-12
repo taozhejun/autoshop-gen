@@ -1,0 +1,91 @@
+{
+  "name": "ARRAY_2D_DEMO",
+  "desc": "演示二维数组(gvt 5.07): 基础二维数组(INT[3,4]/REAL[2][3])、结构体/枚举二维数组、结构体与FB内二维数组、ST与LD二维下标访问",
+  "enums": [
+    {
+      "name": "E_CellState",
+      "members": [
+        {"name": "CELL_IDLE", "value": 0, "comment": "空闲"},
+        {"name": "CELL_BUSY", "value": 1, "comment": "占用"},
+        {"name": "CELL_DONE", "value": 2, "comment": "完成"}
+      ]
+    }
+  ],
+  "structs": [
+    {
+      "name": "ST_Cell",
+      "members": [
+        {"name": "Val", "type": "INT", "comment": "单元值"},
+        {"name": "State", "type": "E_CellState", "comment": "单元状态"}
+      ]
+    },
+    {
+      "name": "ST_Grid",
+      "members": [
+        {"name": "Matrix", "type": "INT[2,3]", "comment": "结构体内置 2x3 矩阵"},
+        {"name": "Scale", "type": "REAL", "comment": "缩放因子"}
+      ]
+    }
+  ],
+  "vars": [
+    {"name": "g_Mat", "type": "INT[3,4]", "init": [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], "comment": "3x4 整型二维数组"},
+    {"name": "g_Weights", "type": "REAL[2][3]", "comment": "2x3 浮点二维数组(兼容双中括号写法)"},
+    {"name": "g_Cells", "type": "ST_Cell[2,2]", "comment": "2x2 结构体二维数组"},
+    {"name": "g_States", "type": "E_CellState[2,2]", "comment": "2x2 枚举二维数组"},
+    {"name": "g_Grid", "type": "ST_Grid", "comment": "含二维数组成员的结构体"},
+    {"name": "g_LastVal", "type": "INT", "comment": "LD 读取的矩阵元素"},
+    {"name": "g_SumOut", "type": "DINT", "comment": "FB 矩阵求和结果"}
+  ],
+  "fbs": [
+    {
+      "name": "FB_MatrixSum",
+      "lang": "ST",
+      "folder": "二维数组",
+      "vars": [
+        {"name": "InEn", "type": "BOOL", "usage": "input", "comment": "计算使能"},
+        {"name": "Seed", "type": "INT", "usage": "input", "comment": "基准值"},
+        {"name": "Buf", "type": "INT[2,3]", "usage": "local", "comment": "内部 2x3 矩阵"},
+        {"name": "SumOut", "type": "DINT", "usage": "output", "comment": "元素总和"}
+      ],
+      "code": [
+        "IF InEn THEN",
+        "    Buf[0, 0] := Seed;",
+        "    Buf[0, 1] := Seed + 1;",
+        "    Buf[1, 2] := Seed + 5;",
+        "    SumOut := Buf[0, 0] + Buf[0, 1] + Buf[1, 2];",
+        "END_IF;"
+      ]
+    }
+  ],
+  "instances": [
+    {"name": "Inst_MatSum", "fb": "FB_MatrixSum"}
+  ],
+  "subs": [
+    {
+      "name": "SBR_MatrixOps",
+      "type": "ST",
+      "folder": "二维数组",
+      "code": [
+        "g_Mat[2, 3] := 99;",
+        "g_Weights[1, 2] := 3.5;",
+        "g_Grid.Matrix[1, 2] := g_Mat[2, 3];",
+        "g_Grid.Scale := g_Weights[1, 2];",
+        "g_Cells[1, 1].Val := g_Grid.Matrix[1, 2];",
+        "g_Cells[1, 1].State := CELL_DONE;",
+        "g_States[0, 1] := CELL_BUSY;"
+      ]
+    }
+  ],
+  "main": {
+    "networks": [
+      {
+        "title": "二维数组 ST 操作 + LD 直接读取 + FB 矩阵求和",
+        "rungs": [
+          "M8000 => CALL SBR_MatrixOps",
+          "M8000 => MOV g_Mat[2,3] g_LastVal",
+          "M8000 => FB Inst_MatSum(InEn=M8000, Seed=g_LastVal | SumOut=g_SumOut)"
+        ]
+      }
+    ]
+  }
+}

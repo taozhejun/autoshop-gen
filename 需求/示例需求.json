@@ -1,0 +1,86 @@
+{
+  "name": "SPECDEMO",
+  "vars": [
+    {"name": "RUN_FLAG", "type": "BOOL", "comment": "运行标志"},
+    {"name": "SET_V", "type": "REAL", "comment": "设定值"},
+    {"name": "MAX_V", "type": "REAL", "comment": "上限"},
+    {"name": "OVER", "type": "BOOL", "comment": "超上限"},
+    {"name": "RES", "type": "REAL", "comment": "结果"},
+    {"name": "CNT", "type": "INT", "comment": "计数"},
+    {"name": "TM1", "type": "BOOL", "comment": "定时位"}
+  ],
+  "fbs": [
+    {
+      "name": "FB_StartStop",
+      "vars": [
+        {"name": "StartCmd", "type": "BOOL", "usage": "input", "comment": "启动"},
+        {"name": "StopCmd", "type": "BOOL", "usage": "input", "comment": "停止"},
+        {"name": "RunOut", "type": "BOOL", "usage": "output", "comment": "运行"}
+      ],
+      "networks": [
+        {"title": "自保持启停", "rungs": ["(StartCmd | RunOut) & /StopCmd => (RunOut)"]}
+      ]
+    },
+    {
+      "name": "FB_Limit",
+      "vars": [
+        {"name": "Enable", "type": "BOOL", "usage": "input"},
+        {"name": "SetVal", "type": "REAL", "usage": "input"},
+        {"name": "MaxVal", "type": "REAL", "usage": "input"},
+        {"name": "OverMax", "type": "BOOL", "usage": "output"},
+        {"name": "Result", "type": "REAL", "usage": "output"}
+      ],
+      "networks": [
+        {"title": "超上限", "rungs": ["Enable & {FLDD> SetVal MaxVal} => (OverMax)"]},
+        {"title": "结果=设定值+100", "rungs": ["Enable => DEADD SetVal E100 Result"]}
+      ]
+    }
+  ],
+  "instances": [
+    {"name": "FB_SS1", "fb": "FB_StartStop"},
+    {"name": "FB_LIM1", "fb": "FB_Limit"}
+  ],
+  "subs": [
+    {
+      "name": "SBR_启停",
+      "type": "LD",
+      "networks": [
+        {"title": "启停功能块", "rungs": ["M8000 => FB FB_SS1(X0, X1 | RUN_FLAG)"]},
+        {"title": "指示与定时", "rungs": [
+          "RUN_FLAG => (Y0)",
+          "RUN_FLAG => TON TM1 K100",
+          "^X2 => MOV K5 CNT"
+        ]}
+      ]
+    },
+    {
+      "name": "SBR_限位",
+      "type": "LD",
+      "networks": [
+        {"title": "限位功能块", "rungs": ["M8000 => FB FB_LIM1(X3, SET_V, MAX_V | OVER, RES)"]},
+        {"title": "超限指示", "rungs": ["OVER => (Y1)"]}
+      ]
+    },
+    {
+      "name": "SBR_计数",
+      "type": "ST",
+      "code": [
+        "(* 计数 *)",
+        "IF RUN_FLAG THEN",
+        "    CNT := CNT + 1;",
+        "ELSE",
+        "    CNT := 0;",
+        "END_IF;"
+      ]
+    }
+  ],
+  "main": {
+    "networks": [
+      {"title": "主程序：调用子程序", "rungs": [
+        "M8000 => CALL SBR_启停",
+        "M8000 => CALL SBR_限位",
+        "M8000 => CALL SBR_计数"
+      ]}
+    ]
+  }
+}
