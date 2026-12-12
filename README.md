@@ -2,6 +2,16 @@
 
 [下载 v1.0.0 工具包](https://github.com/taozhejun/autoshop-gen/releases/download/v1.0.0/autoshop-gen.zip) · [全部版本](https://github.com/taozhejun/autoshop-gen/releases) · [MIT](LICENSE)
 
+## 支持版本与验证范围
+
+| 项目 | 版本与范围 |
+| --- | --- |
+| 原厂软件 | 随包 H6UA8 模板和新建工程的历史记录标注 **AutoShop V4.10.0.0**。开发机安装的是 **V4.12.0.3**。 |
+| PLC 机型 | H6UA8 已通过随包示例验证。H5U、Easy 系列需要匹配的机型模板。 |
+| 运行环境 | Windows，建议 Python 3.12 及以上，已用 3.14 测试。可选原厂编译还需本机 AutoShop 和 .NET Framework 32 位 C# 编译器。 |
+
+三个示例均通过离线生成和静态检查。工程版本标记和本机安装版本均不能证明原厂编译兼容性，本次发布未在上述两个版本中逐一实编。
+
 根据 JSON 需求生成 AutoShop 工程目录，可定义变量、组织梯形图、检查程序并按需调用本机编译器。随包提供 H6UA8 空工程模板和三个可复现的示例。
 
 ## 第一次运行
